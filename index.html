@@ -111,7 +111,7 @@
 
     <div id="main-content" class="hidden">
         <div class="video-background">
-            <iframe id="bg-video" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            <iframe id="bg-video" src="" frameborder="0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
         <div class="overlay"></div>
         <canvas id="sparkles"></canvas>
@@ -190,7 +190,7 @@
 
             const SONG_ID = 'aDL4LWOoLl0'; // 🔥 الأغنية الجديدة
 
-            bgVideo.src = "https://youtu.be/w-fpdzSyGh8?si=1_oy6XgwulS5YmYH=1&mute=1&controls=0&loop=1&playlist=TYNTh7fp8Io&showinfo=0&rel=0&modestbranding=1&playsinline=1";
+            bgVideo.src = "https://www.youtube.com/embed/w-fpdzSyGh8?autoplay=1&mute=1&controls=0&loop=1&playlist=w-fpdzSyGh8&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1" + (location.protocol.startsWith("http") ? "&origin=" + encodeURIComponent(location.origin) : "");
 
             const tag = document.createElement('script');
             tag.src = "https://www.youtube.com/iframe_api";
@@ -210,7 +210,7 @@
                 try {
                     youtubePlayer = new YT.Player('yt-player-hidden', {
                         height: '200', width: '200', videoId: SONG_ID,
-                        playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': SONG_ID, 'playsinline': 1, 'rel': 0, 'disablekb': 1 },
+                        playerVars: Object.assign({ 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': SONG_ID, 'playsinline': 1, 'rel': 0, 'disablekb': 1 }, location.protocol.startsWith('http') ? { 'origin': location.origin } : {}),
                         events: {
                             'onReady': (event) => {
                                 playerReady = true;
