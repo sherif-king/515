@@ -2,156 +2,106 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
     <title>شريف | Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
-        body { height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; background-color: #000; }
-        
-        /* ===== شاشة الدخول ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        html { background: #000; }
+        body { height: 100vh; height: 100dvh; display: flex; justify-content: center; align-items: center; overflow: hidden; background-color: #000; }
+
         #entry-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; justify-content: center; align-items: center; z-index: 9999; cursor: pointer; transition: opacity 1s ease; }
         #entry-screen.fade-out { opacity: 0; pointer-events: none; }
-        .entry-content { text-align: center; animation: pulse 2s infinite; }
+        .entry-content { text-align: center; animation: pulse 2s infinite; padding: 0 15px; }
         .entry-content h2 { color: #fff; font-size: 3.5rem; font-weight: 900; margin-bottom: 15px; text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
         .entry-content p { color: #aaa; font-size: 1.5rem; letter-spacing: 2px; }
-        
-        /* ===== المحتوى الرئيسي ===== */
-        #main-content { position: absolute; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity 1.5s ease; }
-        #main-content.show { opacity: 1; }
-        
-        /* خلفية الفيديو */
-        .video-background { position: absolute; top: 50%; left: 50%; min-width: 100%; min-height: 100%; width: auto; height: auto; transform: translate(-50%, -50%); z-index: -2; pointer-events: none; }
+
+        /* الصفحة الرئيسية: ما تستقبل لمس إلا بعد ما تظهر (يمنع فتح الروابط بالغلط من ضغطة الدخول في الجوال) */
+        #main-content { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity 1.5s ease; pointer-events: none; overflow-y: auto; overflow-x: hidden; padding: 16px 0; -webkit-overflow-scrolling: touch; }
+        #main-content.show { opacity: 1; pointer-events: auto; }
+
+        .video-background { position: fixed; top: 50%; left: 50%; min-width: 100%; min-height: 100%; width: auto; height: auto; transform: translate(-50%, -50%); z-index: -2; pointer-events: none; }
         .video-background iframe { width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.65); z-index: -1; backdrop-filter: blur(2px); }
-        
-        /* ===== البطاقة الزجاجية ===== */
-        .profile-card { 
-            background: rgba(255, 255, 255, 0.05); 
-            backdrop-filter: blur(15px); 
-            -webkit-backdrop-filter: blur(15px); 
-            border: 1px solid rgba(255, 255, 255, 0.15); 
-            border-radius: 25px; 
-            padding: 40px 30px; 
-            text-align: center; 
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5); 
-            width: 90%; 
-            max-width: 450px; /* كبرتها شوي عشان الكلام */
-            animation: fadeIn 1.5s ease-out; 
-            z-index: 1; 
-            position: relative;
-            overflow: hidden; /* عشان الصورة ما تطلع برا الحدود */
-        }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.65); z-index: -1; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); pointer-events: none; }
 
-        /* ===== صورة العيون ===== */
-        #eyes-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.8); /* غطاء أسود شفاف خلف الصورة */
-            z-index: 10;
-            cursor: pointer;
-            border-radius: 25px;
-            transition: opacity 0.5s ease;
-        }
+        /* مشغل الأغنية: لازم يكون ظاهر تقنياً (200x200) عشان الجوال يسمح له بالتشغيل */
+        .yt-hidden { position: fixed; left: 0; bottom: 0; width: 200px; height: 200px; opacity: 0.01; pointer-events: none; overflow: hidden; z-index: -3; }
+        .yt-hidden iframe { width: 200px; height: 200px; }
 
-        #eyes-container.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
+        #sparkles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-        .eyes-img {
-            width: 200px; /* حجم الصورة */
-            height: auto;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
-            animation: pulse 2s infinite; /* تأثير النبض */
-        }
-
-        .click-text {
-            color: #fff;
-            font-size: 2rem;
-            font-weight: 900;
-            letter-spacing: 2px;
-            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
-        }
-
-        /* ===== محتوى البطاقة (يظهر بعد الضغط) ===== */
-        #profile-info {
-            opacity: 0;
-            transition: opacity 1s ease;
-        }
-        #profile-info.show {
-            opacity: 1;
-        }
+        .profile-card { position: relative; overflow: hidden; margin: auto; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 25px; padding: 40px 30px; text-align: center; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18); width: 90%; max-width: 400px; z-index: 1; }
+        #main-content.show .profile-card { animation: fadeIn 1.5s ease-out; }
+        /* لمعة فخمة تعدي على الكرت */
+        .profile-card::after { content: ''; position: absolute; top: 0; left: -120%; width: 60%; height: 100%; background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.10) 50%, transparent 100%); transform: skewX(-15deg); animation: shine 7s ease-in-out 2s infinite; pointer-events: none; }
 
         .profile-image { position: relative; width: 130px; height: 130px; margin: 0 auto 20px; }
         .profile-image img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.2); position: relative; z-index: 2; }
-        
+
         .glow-ring { position: absolute; top: -5px; left: -5px; right: -5px; bottom: -5px; border-radius: 50%; background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000); background-size: 400%; z-index: 1; animation: glowing 20s linear infinite; filter: blur(10px); opacity: 0.7; }
-        
+
         .name { color: #fff; font-size: 2.5rem; font-weight: 900; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); letter-spacing: 1px; }
         .bio { color: #ccc; font-size: 1.1rem; margin-bottom: 30px; font-weight: 400; }
-        
         .social-links { display: flex; flex-direction: column; gap: 15px; }
-        .social-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 12px; text-decoration: none; color: #fff; font-size: 1.1rem; font-weight: 700; transition: all 0.3s ease; border: 1px solid transparent; background: rgba(255, 255, 255, 0.05); }
+        .social-btn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 12px; text-decoration: none; color: #fff; font-size: 1.1rem; font-weight: 700; transition: all 0.3s ease; border: 1px solid transparent; background: rgba(255, 255, 255, 0.05); opacity: 0; }
         .social-btn i { font-size: 1.4rem; }
-        
+        .social-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent); transition: left 0.6s ease; pointer-events: none; }
+        .social-btn:hover::before { left: 140%; }
+
         .snapchat:hover { background: rgba(255, 252, 0, 0.2); border-color: #fffc00; box-shadow: 0 0 15px rgba(255, 252, 0, 0.4); transform: translateY(-3px); }
         .telegram:hover { background: rgba(0, 136, 204, 0.2); border-color: #0088cc; box-shadow: 0 0 15px rgba(0, 136, 204, 0.4); transform: translateY(-3px); }
         .tiktok:hover { background: rgba(255, 255, 255, 0.2); border-color: #fff; box-shadow: 0 0 15px rgba(255, 255, 255, 0.4); transform: translateY(-3px); }
 
-        /* ===== قائمة الكلام (بعيوني) ===== */
-        .poetic-text {
-            color: #fff;
-            font-size: 1.2rem;
-            line-height: 1.8;
-            margin-bottom: 30px;
-            font-weight: 700;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
+        /* دخول متدرّج للأزرار */
+        #main-content.show .social-btn { animation: riseIn 0.8s ease both; animation-delay: calc(0.5s + var(--i, 0) * 0.15s); }
+
+        /* ===== زر العيون ===== */
+        .eye-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 78px; height: 78px; margin: 24px auto 0; border-radius: 50%; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; opacity: 0; outline: none; }
+        .eye-btn::before { content: ''; position: absolute; top: -6px; left: -6px; right: -6px; bottom: -6px; border-radius: 50%; border: 1px solid rgba(125, 249, 255, 0.45); animation: ripple 2.4s ease-out infinite; pointer-events: none; }
+        .eye-btn:hover, .eye-btn:focus-visible { transform: scale(1.08); border-color: #7df9ff; box-shadow: 0 0 22px rgba(125, 249, 255, 0.45); }
+        .eye-btn:active { transform: scale(0.95); }
+        #main-content.show .eye-btn { animation: riseIn 0.8s ease both; animation-delay: 1.1s; }
+        .eye-btn svg { width: 50px; height: 30px; overflow: visible; filter: drop-shadow(0 0 6px rgba(125, 249, 255, 0.5)); }
+        .eye-lids { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+        .iris-move { animation: glance 6s ease-in-out infinite; }
+
+        /* ===== نافذة العيون ===== */
+        .eyes-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 5000; display: flex; justify-content: center; align-items: center; padding: 20px; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; }
+        .eyes-modal.open { opacity: 1; visibility: visible; }
+        .eyes-panel { position: relative; width: 100%; max-width: 380px; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; background: rgba(18, 18, 24, 0.6); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 25px; padding: 30px 22px 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 40px rgba(125, 249, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18); transform: translateY(24px) scale(0.94); transition: transform 0.45s cubic-bezier(.2, .9, .3, 1.2); }
+        .eyes-modal.open .eyes-panel { transform: none; }
+        .eyes-close { position: absolute; top: 12px; left: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s ease; }
+        .eyes-close:hover { background: rgba(255, 255, 255, 0.2); transform: rotate(90deg); }
+        .eyes-head { text-align: center; font-size: 2.2rem; color: #7df9ff; margin-bottom: 18px; text-shadow: 0 0 18px rgba(125, 249, 255, 0.7); animation: pulse 2.5s infinite; }
+        .eyes-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .eye-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; font-size: 1.15rem; font-weight: 700; transition: all 0.3s ease; }
+        .eye-item i { color: #7df9ff; font-size: 1rem; text-shadow: 0 0 10px rgba(125, 249, 255, 0.8); }
+        .eye-item:hover { background: rgba(125, 249, 255, 0.12); border-color: rgba(125, 249, 255, 0.5); box-shadow: 0 0 15px rgba(125, 249, 255, 0.25); transform: translateX(-4px); }
+        .eyes-modal.open .eye-item { animation: riseIn 0.5s ease both; animation-delay: calc(0.12s + var(--i, 0) * 0.07s); }
+
         @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes glowing { 0% { background-position: 0 0; } 50% { background-position: 400% 0; } 100% { background-position: 0 0; } }
+        @keyframes riseIn { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+        @keyframes shine { 0% { left: -120%; } 22%, 100% { left: 170%; } }
+        @keyframes ripple { 0% { transform: scale(0.92); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } }
+        @keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.08); } }
+        @keyframes glance { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-9px); } 62% { transform: translateX(9px); } }
 
-        /* ===== إصلاح الجوال ===== */
-        @media (max-width: 600px) {
-            .video-background iframe {
-                width: 300vw; /* تكبير الفيديو عشان يغطي الشاشة الطولية */
-                height: 100vh;
-            }
-            .profile-card {
-                padding: 30px 20px;
-                max-width: 95%;
-            }
-            .eyes-img {
-                width: 150px;
-            }
-            .click-text {
-                font-size: 1.5rem;
-            }
-            .name { font-size: 2rem; }
-            .poetic-text { font-size: 1rem; padding: 10px; }
+        @media (max-width: 480px) {
+            .entry-content h2 { font-size: 2.8rem; }
+            .entry-content p { font-size: 1.2rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .profile-card::after, .eye-btn::before, .eye-lids, .iris-move { animation: none; }
         }
     </style>
 </head>
 <body>
 
-    <!-- شاشة الدخول -->
     <div id="entry-screen">
         <div class="entry-content">
             <h2>ارحححب نورت</h2>
@@ -159,128 +109,213 @@
         </div>
     </div>
 
-    <!-- المحتوى الرئيسي -->
     <div id="main-content" class="hidden">
-        
-        <!-- فيديو الخلفية -->
         <div class="video-background">
             <iframe id="bg-video" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
         </div>
-        
-        <!-- طبقة تعتيم -->
         <div class="overlay"></div>
-
-        <!-- البطاقة التعريفية -->
+        <canvas id="sparkles"></canvas>
         <div class="profile-card">
-            
-            <!-- 🔥 صورة العيون وكلمة اضغط (تظهر أول) -->
-            <div id="eyes-container">
-                <!-- استبدل رابط الصورة برابط صورة العيون اللي تبيها -->
-                <img src="https://i.ibb.co/6P8Zz9K/eyes.jpg" alt="عيون" class="eyes-img">
-                <div class="click-text">اضغط</div>
+            <div class="profile-image">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREFvJp9_QfSTX26FemE7iBbESq0k0WZe1pHnQ8R6kHBA&s=10" alt="شريف" id="profile-pic">
+                <div class="glow-ring"></div>
+            </div>
+            <h1 class="name">شريف</h1>
+            <p class="bio">شريف المعروف لا يعرف عندك اعتراض ؟</p>
+            <div class="social-links">
+                <a href="https://www.snapchat.com/add/x7x-99" target="_blank" rel="noopener" class="social-btn snapchat" style="--i:0"><i class="fab fa-snapchat-ghost"></i><span>x7x-99</span></a>
+                <a href="https://t.me/K_NN_P" target="_blank" rel="noopener" class="social-btn telegram" style="--i:1"><i class="fab fa-telegram-plane"></i><span>K_NN_P</span></a>
+                <a href="https://www.tiktok.com/@nzse" target="_blank" rel="noopener" class="social-btn tiktok" style="--i:2"><i class="fab fa-tiktok"></i><span>nzse</span></a>
             </div>
 
-            <!-- 🔥 المحتوى اللي يطلع بعد الضغط -->
-            <div id="profile-info">
-                <div class="profile-image">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREFvJp9_QfSTX26FemE7iBbESq0k0WZe1pHnQ8R6kHBA&s=10" alt="شريف" id="profile-pic">
-                    <div class="glow-ring"></div>
-                </div>
-                
-                <h1 class="name">شريف</h1>
-                
-                <!-- 🔥 الكلام اللي طلبته -->
-                <div class="poetic-text">
-                    بعيوني صقر <br>
-                    بعيوني الرويلي <br>
-                    بعيوني العنزي <br>
-                    بعيوني ابو كار <br>
-                    بعيوني ابو زعبل <br>
-                    بعيوني ابو خالد <br>
-                    بعيوني البراء <br>
-                    بعيوني معاذ <br>
-                    بعيوني التركي <br>
-                    بعيوني ابو سيف
-                </div>
-
-                <div class="social-links">
-                    <a href="https://www.snapchat.com/add/x7x-99" target="_blank" class="social-btn snapchat"><i class="fab fa-snapchat-ghost"></i><span>x7x-99</span></a>
-                    <a href="https://t.me/K_NN_P" target="_blank" class="social-btn telegram"><i class="fab fa-telegram-plane"></i><span>K_NN_P</span></a>
-                    <a href="https://www.tiktok.com/@nzse" target="_blank" class="social-btn tiktok"><i class="fab fa-tiktok"></i><span>nzse</span></a>
-                </div>
-            </div>
-
+            <!-- صورة العيون -->
+            <button type="button" class="eye-btn" id="eye-btn" aria-label="eyes">
+                <svg viewBox="0 0 100 60" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="irisGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#7df9ff"/>
+                            <stop offset="60%" stop-color="#2b7bff"/>
+                            <stop offset="100%" stop-color="#0b2a6b"/>
+                        </radialGradient>
+                        <clipPath id="eyeClip"><path d="M4 30 Q50 -12 96 30 Q50 72 4 30 Z"/></clipPath>
+                    </defs>
+                    <g class="eye-lids">
+                        <path d="M4 30 Q50 -12 96 30 Q50 72 4 30 Z" fill="#ffffff" fill-opacity="0.93"/>
+                        <g clip-path="url(#eyeClip)">
+                            <g class="iris-move">
+                                <circle cx="50" cy="30" r="17" fill="url(#irisGrad)"/>
+                                <circle cx="50" cy="30" r="7" fill="#05070f"/>
+                                <circle cx="44" cy="24" r="3" fill="#ffffff"/>
+                            </g>
+                        </g>
+                        <path d="M4 30 Q50 -12 96 30 Q50 72 4 30 Z" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+                    </g>
+                </svg>
+            </button>
         </div>
-
     </div>
 
-    <!-- عنصر مخفي لتشغيل الأغنية -->
-    <div id="yt-player-hidden" style="display:none;"></div>
+    <!-- نافذة العيون -->
+    <div class="eyes-modal" id="eyes-modal" aria-hidden="true">
+        <div class="eyes-panel">
+            <button type="button" class="eyes-close" id="eyes-close" aria-label="close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="eyes-head"><i class="fa-solid fa-eye"></i></div>
+            <ul class="eyes-list">
+                <li class="eye-item" style="--i:0"><i class="fa-solid fa-eye"></i><span>بعيوني صقر</span></li>
+                <li class="eye-item" style="--i:1"><i class="fa-solid fa-eye"></i><span>بعيوني الرويلي</span></li>
+                <li class="eye-item" style="--i:2"><i class="fa-solid fa-eye"></i><span>بعيوني العنزي</span></li>
+                <li class="eye-item" style="--i:3"><i class="fa-solid fa-eye"></i><span>بعيوني ابو كار</span></li>
+                <li class="eye-item" style="--i:4"><i class="fa-solid fa-eye"></i><span>بعيوني ابو زعبل</span></li>
+                <li class="eye-item" style="--i:5"><i class="fa-solid fa-eye"></i><span>بعيوني ابو خالد</span></li>
+                <li class="eye-item" style="--i:6"><i class="fa-solid fa-eye"></i><span>بعيوني البراء</span></li>
+                <li class="eye-item" style="--i:7"><i class="fa-solid fa-eye"></i><span>بعيوني معاذ</span></li>
+                <li class="eye-item" style="--i:8"><i class="fa-solid fa-eye"></i><span>بعيوني التركي</span></li>
+                <li class="eye-item" style="--i:9"><i class="fa-solid fa-eye"></i><span>بعيوني ابو سيف</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="yt-hidden"><div id="yt-player-hidden"></div></div>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const entryScreen = document.getElementById("entry-screen");
             const mainContent = document.getElementById("main-content");
             const bgVideo = document.getElementById("bg-video");
-            const eyesContainer = document.getElementById("eyes-container");
-            const profileInfo = document.getElementById("profile-info");
-            
             let youtubePlayer = null;
+            let playerReady = false;
+            let wantPlay = false;
+            let isPlaying = false;
             let hasEntered = false;
 
-            // فيديو الخلفية الجديد
-            bgVideo.src = "https://www.youtube.com/embed/w-fpdzSyGh8?autoplay=1&mute=1&controls=0&loop=1&playlist=w-fpdzSyGh8&showinfo=0&rel=0&modestbranding=1";
+            const SONG_ID = 'aDL4LWOoLl0'; // 🔥 الأغنية الجديدة
+
+            bgVideo.src = "https://www.youtube.com/embed/TYNTh7fp8Io?autoplay=1&mute=1&controls=0&loop=1&playlist=TYNTh7fp8Io&showinfo=0&rel=0&modestbranding=1&playsinline=1";
 
             const tag = document.createElement('script');
             tag.src = "https://www.youtube.com/iframe_api";
             const firstScriptTag = document.getElementsByTagName('script')[0];
             firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
-            window.onYouTubeIframeAPIReady = function() {
-                // الأغنية الجديدة
-                youtubePlayer = new YT.Player('yt-player-hidden', {
-                    height: '0', width: '0', videoId: 'aDL4LWOoLl0',
-                    playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': 'aDL4LWOoLl0' },
-                    events: { 'onReady': (event) => { event.target.setVolume(70); } }
-                });
+            function tryPlay() {
+                try {
+                    if (youtubePlayer && typeof youtubePlayer.playVideo === 'function') {
+                        youtubePlayer.setVolume(70);
+                        youtubePlayer.playVideo();
+                    }
+                } catch (e) {}
+            }
+
+            window.onYouTubeIframeAPIReady = function () {
+                try {
+                    youtubePlayer = new YT.Player('yt-player-hidden', {
+                        height: '200', width: '200', videoId: SONG_ID,
+                        playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': SONG_ID, 'playsinline': 1, 'rel': 0, 'disablekb': 1 },
+                        events: {
+                            'onReady': (event) => {
+                                playerReady = true;
+                                event.target.setVolume(70);
+                                if (wantPlay) event.target.playVideo();
+                            },
+                            'onStateChange': (event) => {
+                                isPlaying = (event.data === 1);
+                                if (event.data === 0) event.target.playVideo();
+                            }
+                        }
+                    });
+                } catch (e) {}
             };
 
-            // دالة الدخول الأولى (شاشة البداية)
+            // لو الجوال منع التشغيل التلقائي، أول لمسة بعد الدخول تشغّل الأغنية
+            function armRetry() {
+                const retry = () => {
+                    if (isPlaying) {
+                        document.removeEventListener("click", retry);
+                        document.removeEventListener("touchend", retry);
+                        return;
+                    }
+                    tryPlay();
+                };
+                document.addEventListener("click", retry);
+                document.addEventListener("touchend", retry);
+            }
+
             const enterSite = () => {
                 if (hasEntered) return;
                 hasEntered = true;
-                
+
+                document.removeEventListener("click", enterSite);
+                document.removeEventListener("keydown", enterSite);
+
                 entryScreen.classList.add("fade-out");
                 setTimeout(() => {
                     entryScreen.style.display = "none";
                     mainContent.classList.remove("hidden");
                     mainContent.classList.add("show");
+                    startSparkles();
                 }, 800);
 
-                if (youtubePlayer && typeof youtubePlayer.playVideo === 'function') {
-                    youtubePlayer.playVideo();
-                } else {
-                    setTimeout(() => { if (youtubePlayer) youtubePlayer.playVideo(); }, 1000);
-                }
-                
-                document.removeEventListener("click", enterSite);
-                document.removeEventListener("keydown", enterSite);
-                document.removeEventListener("touchstart", enterSite);
+                wantPlay = true;
+                tryPlay();
+                setTimeout(() => { if (!isPlaying) { tryPlay(); armRetry(); } }, 2500);
             };
 
-            // 🔥 دالة الضغط على العيون
-            const showProfile = () => {
-                eyesContainer.classList.add("hidden"); // إخفاء العيون
-                profileInfo.classList.add("show"); // إظهار المحتوى
-            };
-
-            // تشغيل الأحداث
+            // الضغطة (click) هي اللي يعتمدها الجوال كإذن تشغيل صوت، ونتجنب touchstart عشان ما يصير ضغط خفي على الروابط
             document.addEventListener("click", enterSite);
             document.addEventListener("keydown", enterSite);
-            document.addEventListener("touchstart", enterSite);
 
-            // ربط الضغط على صورة العيون
-            eyesContainer.addEventListener("click", showProfile);
+            /* ===== نافذة العيون ===== */
+            const eyeBtn = document.getElementById("eye-btn");
+            const eyesModal = document.getElementById("eyes-modal");
+            const eyesClose = document.getElementById("eyes-close");
+
+            const openEyes = () => { eyesModal.classList.add("open"); eyesModal.setAttribute("aria-hidden", "false"); };
+            const closeEyes = () => { eyesModal.classList.remove("open"); eyesModal.setAttribute("aria-hidden", "true"); };
+
+            eyeBtn.addEventListener("click", openEyes);
+            eyesClose.addEventListener("click", closeEyes);
+            eyesModal.addEventListener("click", (e) => { if (e.target === eyesModal) closeEyes(); });
+            document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEyes(); });
+
+            /* ===== نجوم متطايرة خفيفة ===== */
+            let sparklesOn = false;
+            function startSparkles() {
+                if (sparklesOn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                sparklesOn = true;
+                const c = document.getElementById('sparkles');
+                const ctx = c.getContext('2d');
+                if (!ctx) return;
+                let w = 0, h = 0, dpr = 1, ps = [];
+                const rand = (a, b) => a + Math.random() * (b - a);
+                const make = (initial) => ({
+                    x: rand(0, w), y: initial ? rand(0, h) : h + 10,
+                    r: rand(0.6, 2.2), vy: rand(0.15, 0.55),
+                    ph: rand(0, 6.28), sp: rand(0.01, 0.03), dr: rand(0.2, 0.6)
+                });
+                function resize() {
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    w = window.innerWidth; h = window.innerHeight;
+                    c.width = w * dpr; c.height = h * dpr;
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                resize();
+                const n = Math.max(24, Math.min(70, Math.round(w / 16)));
+                ps = Array.from({ length: n }, () => make(true));
+                window.addEventListener('resize', resize);
+                (function loop() {
+                    ctx.clearRect(0, 0, w, h);
+                    for (const p of ps) {
+                        p.y -= p.vy; p.ph += p.sp; p.x += Math.sin(p.ph) * p.dr * 0.4;
+                        if (p.y < -10) Object.assign(p, make(false));
+                        const a = 0.25 + 0.55 * Math.abs(Math.sin(p.ph));
+                        ctx.beginPath(); ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')';
+                        ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+                        ctx.beginPath(); ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.15).toFixed(2) + ')';
+                        ctx.arc(p.x, p.y, p.r * 3, 0, 6.283); ctx.fill();
+                    }
+                    requestAnimationFrame(loop);
+                })();
+            }
         });
     </script>
 </body>
